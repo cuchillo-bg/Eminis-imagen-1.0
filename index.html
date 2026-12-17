@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eminis Image - CUCHILLOSTUDIO</title>
+<meta name="description" content="Eminis Image, modelo de imágenes de CUCHILLOSTUDIO. Escribe lo que quieres ver y Eminis te escupe la imagen.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ffffff;color:#1a1a2e;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+h1{font-size:2rem;margin:12px 0 4px}
+.sub{color:#666;margin-bottom:20px;text-align:center}
+.caja{width:100%;max-width:640px;background:#ffffff;border:1px solid #ddd;box-shadow:0 8px 30px rgba(0,0,0,.08);border-radius:16px;padding:18px}
+textarea{width:100%;min-height:80px;background:#fafafa;color:#1a1a2e;border:1px solid #ccc;border-radius:10px;padding:12px;font-size:1rem;resize:vertical}
+button{width:100%;margin-top:12px;background:#6c3df4;color:#fff;border:0;border-radius:10px;padding:14px;font-size:1.05rem;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#estado{margin-top:12px;color:#555;text-align:center;min-height:1.4em}
+#resultado{margin-top:16px;text-align:center}
+#resultado img{max-width:100%;border-radius:12px}
+.pie{margin-top:24px;color:#888;font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div style="font-size:3rem">🪐</div>
+<h1>Eminis Image</h1>
+<p class="sub">Escribe lo que quieres ver y Eminis te escupe la imagen.<br>No habla, nomás genera.</p>
+<div class="caja">
+<textarea id="prompt" placeholder="Ejemplo: Saturno con patitas y botas de astronauta, fondo negro, estilo caricatura"></textarea>
+<button id="btn">Generar imagen</button>
+<div id="estado"></div>
+<div id="resultado"></div>
+</div>
+
+<div id="terminos" style="display:none;width:100%;max-width:640px;background:#fff;border:1px solid #ddd;border-radius:16px;padding:22px;margin-top:18px;line-height:1.6;text-align:left">
+<h2 style="margin-bottom:12px">Términos y Condiciones</h2>
+<p><strong>Prohibición de copia o imitación no autorizada de obras y estilos:</strong> El usuario es el único responsable de las instrucciones (prompts), imágenes de referencia o estilos que solicite generar en Eminis-imagen. Cuchillo B.G. no se hace responsable si el usuario emplea el Servicio para intentar imitar, replicar, calcar o generar obras visualmente similares a pinturas, ilustraciones, personajes, marcas o creaciones artísticas de terceros. Queda estrictamente prohibido utilizar Eminis-imagen para infringir derechos de autor, propiedad intelectual o derechos morales de otros creadores, o para hacer pasar una generación de IA como obra original ajena.</p>
+<p style="margin-top:12px"><strong>Responsabilidad del usuario al generar o imitar arte:</strong> Tú decides qué escribes o subes. Si intentas recrear una pintura, estilo artístico reconocible, ilustración o diseño protegido de otra persona, Cuchillo B.G. no asume responsabilidad legal, económica ni moral por el uso que le des a esa imagen ni por posibles reclamos de terceros.</p>
+<p style="margin-top:16px;color:#666">Cuchillo B.G. Derechos de autor ©2026 ©2027</p>
+</div>
+<button id="btnTerminos" style="max-width:640px;background:#fff;color:#6c3df4;border:2px solid #6c3df4;margin-top:18px">Términos y Condiciones</button>
+<script>document.getElementById('btnTerminos').onclick=()=>{const t=document.getElementById('terminos');t.style.display=t.style.display==='none'?'block':'none';t.scrollIntoView({behavior:'smooth'});};</script>
+<p class="pie">CUCHILLOSTUDIO · Eminis Image<br>Cuchillo B.G. Derechos de autor ©2026 ©2027</p>
+<script>
+// El servidor se conecta sin editar la pagina: comparte el link asi
+//   tunombre.github.io/?s=https://tu-tunel.trycloudflare.com
+// y la pagina sola le agrega /generar. Sin ?s= dice fuera de linea, derecho.
+const _s = new URLSearchParams(location.search).get('s') || "";
+const SERVIDOR = _s ? _s.replace(/\/+$/,'') + (_s.endsWith('/generar') ? '' : '/generar') : "";
+const btn=document.getElementById('btn'),estado=document.getElementById('estado'),res=document.getElementById('resultado');
+btn.onclick=async()=>{
+  const texto=document.getElementById('prompt').value.trim();
+  if(!texto){estado.textContent='Escribe algo primero.';return;}
+  if(!SERVIDOR){estado.textContent='Servidor fuera de línea ahorita. La página ya está lista, falta conectar el modelo.';return;}
+  btn.disabled=true;estado.textContent='Generando... puede tardar minutos en la PC de Cuchillo.';res.innerHTML='';
+  try{
+    const r=await fetch(SERVIDOR,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:texto})});
+    if(!r.ok){let m='Error '+r.status;try{m=(await r.json()).error||m;}catch(_){}throw new Error(m);}
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const img=document.createElement('img');img.src=url;img.alt=texto;
+    res.appendChild(img);
+    const a=document.createElement('a');a.href=url;a.download='eminis-image.png';
+    a.textContent='Descargar imagen';a.style.cssText='display:block;margin-top:10px;color:#6c3df4;font-weight:600';
+    res.appendChild(a);estado.textContent='Listo.';
+  }catch(e){estado.textContent=e.message||'No se pudo generar. El servidor puede estar apagado.';}
+  btn.disabled=false;
+};
+</script>
+</body>
+</html>
